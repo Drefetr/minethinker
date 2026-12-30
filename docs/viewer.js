@@ -15,6 +15,7 @@ const viewport = el("viewport");
 const cases = [...evidence.games, ...evidence.endgames];
 const exact = item => "layouts" in item;
 const fragment = item => exact(item) ? `endgame-${item.game}-${item.turn}` : `game-${item.index + 1}`;
+const lastCase = {live: 0, exact: cases.indexOf(evidence.endgames[2])};
 let current, item, isExact, safety, ranks, order, mines, layer = "moves", revealed = false, pinned = 0;
 
 function save(filename, text, type) {
@@ -52,6 +53,10 @@ function setPosition(index, updateURL = true) {
   current = index;
   item = cases[current];
   isExact = exact(item);
+  const type = isExact ? "exact" : "live";
+  lastCase[type] = index;
+  for (const button of el("case-type").children)
+    button.setAttribute("aria-pressed", button.dataset.type === type);
   revealed = false;
   pinned = item.moves[0];
   el("position").value = index;
@@ -59,8 +64,8 @@ function setPosition(index, updateURL = true) {
   const count = String(collection.indexOf(item) + 1).padStart(2, "0");
   el("progress").textContent = `${isExact ? "Endgame" : "Position"} ${count} of ${collection.length}`;
   el("lead").textContent = isExact
-    ? "Compare Hill’s opening with exact search in a simulated endgame."
-    : "Explore 12 live games where Mine Thinker and Hill 4:1 chose different cells.";
+    ? "Simulated endgames compare Hill’s move with exact search. These cases use no neural scores."
+    : "Mine Thinker 196-M and Hill 4:1 chose different cells on the same visible board.";
   el("layers").hidden = isExact;
   el("guide").textContent = isExact
     ? "Dots mark flags. Each count assumes optimal play after the first click."
@@ -247,6 +252,12 @@ function move(direction) {
 }
 el("prev").onclick = () => move(-1);
 el("next").onclick = () => move(1);
+for (const button of el("case-type").children) {
+  button.onclick = () => {
+    const index = lastCase[button.dataset.type];
+    if (index !== current) setPosition(index);
+  };
+}
 el("position").onchange = e => setPosition(+e.target.value);
 el("zoom-board").onclick = () => setZoom(!viewport.classList.contains("zoomed"));
 el("reveal").onclick = () => {
@@ -283,18 +294,22 @@ el("share").onclick = async () => {
 };
 
 const players = {
-  N: ["Mine Thinker", "Player 196-M combines a safety estimator and move rules with the two Round 196 networks. It plays without calling Hill."],
-  H: ["Hill 4:1", "The reference solver. Its move preferences provided teaching examples during training."],
-  R: ["Reward", "The original learned player, before supervision from Hill."],
-  C: ["Outcomes", "Reward trained on more game outcomes."],
-  T: ["Near ties", "Continued training with Hill’s choices among the safest moves."],
-  W: ["Wider guesses", "Hill supervision over a wider group of guesses. The whole-board networks build on this player."],
-  X: ["Exact endgames", "Keeps Hill’s move unless a complete endgame search proves a better strategy."],
-  Y: ["Neural order", "Adds a larger search, using the board networks to order moves."],
-  Z: ["Safety order", "Uses the same larger search budget, ordering moves by safety."],
-  Q: ["Late guesses", "Tests a separate learned override after 241 safe openings and uses neural search order in the endgame."]
+  N: ["Mine Thinker", "196-M keeps the safety model from Wider guesses and adds two networks that rank cells across the board. It plays without Hill."],
+  H: ["Hill 4:1", "The reference solver. Its choices also supplied training examples."],
+  R: ["Reward", "The original learned player, before training on Hill’s choices."],
+  C: ["More outcomes", "Reward trained further using only game outcomes."],
+  T: ["Near ties", "Reward also learned Hill’s choices among nearly equally safe moves."],
+  W: ["Wider guesses", "Reward learned Hill’s choices across a wider range of guesses."],
+  X: ["Hill + exact search", "A single search checks the endgame. Hill changes a guess only if it proves a better move."],
+  Y: ["Hill + Mine Thinker", "If the first search hits its limits, a larger search checks moves in network order. It needs a proof to change Hill’s move."],
+  Z: ["Hill + safety order", "If the first search hits its limits, a larger search checks the safest cells first. Its limits match the search guided by Mine Thinker."],
+  Q: ["Hill + late guesses", "A separate model can override late guesses after 241 safe openings. Mine Thinker orders the endgame search."]
 };
 const playerName = k => players[k][0];
+const comparisons = {
+  live: ["NH","NR","NW","WR","WC","TR","TC","WT","HW","HR","HT"],
+  search: ["YH","ZH","XH","YZ","QH","YX","ZX","QX","QY","QZ"]
+};
 let panel, study, digits;
 
 function family(key) {
@@ -314,18 +329,17 @@ function showStudy(name, selected) {
   digits=live ? 2 : 4;
   for (const b of el("panels").children) b.setAttribute("aria-pressed",b.dataset.panel===panel);
   el("study-text").textContent=live
-    ? "Six players faced the same 24,000 Expert layouts in WinMine."
-    : "Five Hill variants played a separate set of 600,000 WinMine layouts.";
+    ? "24,000 live games per player. The learned players used no Hill solver during play."
+    : "600,000 paired replays on a separate set of layouts. Each variant builds on Hill 4:1.";
   el("split").hidden=!live;
-  const keys=live ? ["NH","NR","NW","WR","WC","TR","TC","WT","HW","HR","HT"]
-    : ["ZH","XH","YH","QH","YX","ZX","YZ","QX","QY","QZ"];
+  const keys=comparisons[panel];
   const pick=el("contrast");
   pick.replaceChildren(...keys.map(k=>new Option(playerName(k[0])+" vs "+playerName(k[1]),k)));
   if (keys.includes(selected)) pick.value=selected;
   const link=el("example-link");
   const example=live ? evidence.games[0] : evidence.endgames[2];
   link.href="#"+fragment(example);
-  link.textContent=(live ? "Inspect a network decision" : "Explore an exact endgame")+" ↑";
+  link.textContent=(live ? "See Mine Thinker vs Hill" : "See exact search vs Hill")+" ↑";
   el("players").innerHTML=Object.keys(study.rates).map(k=>`<dt>${playerName(k)}</dt><dd>${players[k][1]}</dd>`).join("");
   showPair();
 }
@@ -352,6 +366,9 @@ function showPair() {
   const key=el("contrast").value, d=pairData(key);
   const a=playerName(key[0]), b=playerName(key[1]);
   const significant=d.adjusted<0.05;
+  el("ordering-note").hidden=key!=="YH" && key!=="ZH";
+  el("pair-explainer").innerHTML=Array.from(key,k=>
+    `<p><strong>${playerName(k)}</strong> · ${players[k][1]}</p>`).join("");
   const pp=v=>signed(100*v,panel==="live" ? 3 : 4);
   const p=v=>v<0.0001 ? v.toExponential(2).replace(/e-(\d+)/," × 10<sup>−$1</sup>") : Number(v.toPrecision(3));
   chart(key);
@@ -363,8 +380,18 @@ function showPair() {
     <p class="test">Exact p = ${p(d.p)} · Adjusted p = ${p(d.adjusted)}<br>
     ${significant ? "The evidence favors "+(d.net>0?a:b) : "The difference remains unresolved"} after adjusting for ${family(key)}.</p>`;
 }
-el("panels").querySelectorAll("button").forEach(b=> b.onclick=()=>showStudy(b.dataset.panel));
-el("contrast").onchange=showPair;
+function rememberPair() {
+  history.replaceState(null, "", "#compare-"+el("contrast").value);
+}
+for (const b of el("panels").children) b.onclick=()=>{
+  if (b.dataset.panel===panel) return;
+  showStudy(b.dataset.panel);
+  rememberPair();
+};
+el("contrast").onchange=()=>{
+  showPair();
+  rememberPair();
+};
 el("save-results").onclick=()=>{
   const version = k => ["N","Y","Q"].includes(k) ? evidence.model.version : "";
   const rows=[["first","second","games","won_first","won_second","both","neither","first_only","second_only","net","rate_difference","low_95","high_95","exact_p","holm_p","family","first_mine_thinker_version","second_mine_thinker_version"]];
@@ -376,26 +403,48 @@ el("save-results").onclick=()=>{
   save(`minethinker-${panel}.csv`,rows.map(row=>row.join(",")).join("\r\n")+"\r\n","text/csv");
 };
 
-function readLink() {
+function openSection(id, event) {
+  const target=el(id);
+  if (event) target.querySelector("h2").focus({preventScroll:true});
+  else {
+    // WebKit can restore the top of the page after a direct link has scrolled.
+    const hash=location.hash;
+    window.addEventListener("pageshow",()=>requestAnimationFrame(()=>{
+      if (!scrollY && location.hash===hash) target.scrollIntoView();
+    }),{once:true});
+  }
+  target.scrollIntoView();
+}
+function readLink(event) {
   const ix=cases.findIndex(row=>"#"+fragment(row)===location.hash);
   if (ix!==-1) {
     setPosition(ix,false);
-    if (isExact && panel!=="search") showStudy("search");
-    if (!isExact && panel!=="live") showStudy("live");
-    el("decisions").scrollIntoView();
-  } else if (!item) setPosition(0,false);
+    openSection("decisions",event);
+    return;
+  }
+  if (!item) setPosition(0,false);
+  const key=location.hash.match(/^#compare-([A-Z]{2})$/)?.[1];
+  const studyName=Object.keys(comparisons).find(name=>comparisons[name].includes(key));
+  if (studyName) {
+    showStudy(studyName,key);
+    openSection("results",event);
+  }
 }
 function updateNav() {
   const linkList=document.querySelectorAll("nav a");
   const atEnd=window.innerHeight+scrollY >= document.documentElement.scrollHeight-2;
   const section=atEnd || el("method").getBoundingClientRect().top<100 ? "#method"
-    : el("results").getBoundingClientRect().top<100 ? "#results" : "#decisions";
+    : el("results").getBoundingClientRect().top<100 ? "#results"
+    : el("decisions").getBoundingClientRect().top<100 ? "#decisions" : "#overview";
   linkList.forEach(a=>{
     if (a.hash===section) a.setAttribute("aria-current","location");
     else a.removeAttribute("aria-current");
   });
 }
 window.addEventListener("hashchange",readLink);
+document.querySelectorAll(".highlights a, #example-link, #ordering-note a").forEach(a=>{
+  a.addEventListener("click",event=>{ if (location.hash===a.hash) readLink(event); });
+});
 window.addEventListener("scroll",updateNav,{passive:true});
 choices();
 showStudy("live");

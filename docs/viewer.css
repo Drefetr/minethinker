@@ -50,9 +50,42 @@ section + section, footer {border-top: 1px solid var(--line)}
 .intro, .board-head, .readout, .under {display: flex; align-items: center; justify-content: space-between; gap: 14px}
 .intro {margin-bottom: 24px}
 .intro p {margin-top: 8px; max-width: 46em}
-.snapshot {display: inline-block; margin-bottom: 8px; font-size: .78rem; font-weight: 650; letter-spacing: .045em; text-transform: uppercase}
+.snapshot {display: inline-block; font-size: .78rem; font-weight: 650; letter-spacing: .045em; text-transform: uppercase}
 .snapshot span {margin-inline: 4px}
 .run {max-width: 54em; margin-top: 14px}
+#overview {padding-block: 32px 0}
+#decisions {border-top: 0; padding-top: 34px}
+.overview-heading, .study-heading, .case-heading, .comparisons, .headline-rate {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px;
+}
+.overview-heading, .study-heading {justify-content: space-between}
+.overview-heading {margin-bottom: 20px}
+.highlights {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  background: white; border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--shadow);
+}
+.highlights article {min-width: 0; padding: 22px 26px; display: flex; flex-direction: column}
+.highlights article + article {border-left: 1px solid var(--line)}
+.highlights h2 {font-size: 1.22rem; letter-spacing: -.025em}
+.study-heading > span {font-weight: 550; font-size: .83rem; color: var(--muted)}
+.highlights p {font-size: .92rem; line-height: 1.48; margin-top: 10px}
+.headline-rate {margin-top: 14px; gap: 16px}
+.headline-rate strong {color: var(--blue); font-size: clamp(2.3rem,3.6vw,3rem); letter-spacing: -.05em; line-height: 1.1}
+.headline-rate span {font-size: .91rem; font-weight: 600; line-height: 1.38}
+.highlights a {font-size: .9rem; font-weight: 600}
+.comparisons {margin-top: auto; padding-top: 16px; gap: 6px 20px}
+.search-links {margin-top: 10px}
+.search-links a {display: grid; grid-template-columns: minmax(0,1fr) 72px 82px 16px; align-items: center; gap: 12px; padding: 7px 4px; border-top: 1px solid #e8edf5; text-align: right}
+.search-links a:last-child {border-bottom: 1px solid #e8edf5}
+.search-links a:hover {background: #f4f7fc; text-decoration: none}
+.search-links a:hover > :first-child {text-decoration: underline; text-underline-offset: .2em}
+.search-links a > :first-child {text-align: left; font-weight: 550}
+.search-links a > strong:first-child {font-weight: 700}
+.search-links a > :nth-child(2) {color: var(--ink)}
+.search-links b {color: #0b6b54; font-weight: 650}
+#pair-explainer {font-size: .875rem; margin-top: 12px}
+#pair-explainer p + p {margin-top: 6px}
+#pair-explainer strong {color: var(--ink)}
 .run code {color: var(--ink)}
 .tools, .pager, .chooser, .dimensions, .layer-tools, .seg {display: flex; align-items: center}
 .tools {gap: 10px; position: relative; flex: none}
@@ -178,6 +211,12 @@ footer a {gap: 4px}
 footer .dot {margin: 0 5px}
 
 @media (max-width: 1140px) {
+  .highlights article {padding: 20px}
+  .highlights {grid-template-columns: minmax(0,1fr) minmax(0,1.18fr)}
+  .search-links a {gap: 6px}
+  .study-heading {gap: 4px 10px}
+  .highlights h2 {font-size: 1.12rem}
+  .comparisons {gap: 6px 14px}
   .wrap {width: 94%}
   .surface {padding: 17px 18px 14px}
   .rates, .pair {padding: 20px}
@@ -192,10 +231,18 @@ footer .dot {margin: 0 5px}
   th, td {padding-block: 8px}
 }
 @media (max-width: 990px) {
+  .highlights {grid-template-columns: minmax(0,1fr) minmax(0,1.1fr)}
+  .highlights article {padding: 16px}
+  .highlights a, .highlights p {font-size: .85rem}
+  .search-links a {grid-template-columns: minmax(0,1fr) 65px 70px 12px}
+  .headline-rate span {font-size: .85rem}
+  .overview-heading {margin-bottom: 16px}
+  .case-heading {gap: 10px 16px}
   .wrap {width: min(94%,840px)}
   .workspace, .results-grid {grid-template-columns: minmax(0,1fr)}
   .surface {padding: 18px 22px 14px}
-  aside, .pair {border-left: 0; border-top: 1px solid var(--line)}
+  aside {border-left: 0; border-top: 1px solid var(--line)}
+  .pair {grid-row: 1; border-left: 0; border-bottom: 1px solid var(--line)}
   aside {display: grid; grid-template-columns: minmax(0,1fr) minmax(315px,1fr); grid-template-rows: auto auto auto 1fr auto; column-gap: 32px; align-items: start}
   aside > * {grid-column: 1}
   #comparison {grid-column: 2; grid-row: 1/-1; margin: 0; align-self: center}
@@ -208,6 +255,15 @@ footer .dot {margin: 0 5px}
   .intro p {font-size: .92rem}
 }
 @media (max-width: 740px) {
+  #overview {padding-top: 22px}
+  #decisions {padding-top: 25px}
+  .highlights {grid-template-columns: minmax(0,1fr)}
+  .highlights article + article {border-left: 0; border-top: 1px solid var(--line)}
+  .headline-rate {margin-top: 10px}
+  .comparisons {padding-top: 12px}
+  .overview-heading {flex-direction: column-reverse; align-items: flex-start}
+  .search-links a {grid-template-columns: minmax(0,1fr) 70px 76px 14px}
+  .case-heading {justify-content: space-between}
   .wrap {width: calc(100% - 32px)}
   .mast {height: 60px; gap: 15px}
   nav {gap: 17px; margin-left: auto}
@@ -243,6 +299,16 @@ footer .dot {margin: 0 5px}
   footer span {width: 100%}
 }
 @media (max-width: 565px) {
+  .mast nav a:last-child {display: none}
+  .highlights article {padding: 15px}
+  .highlights h2 {font-size: 1.05rem}
+  .study-heading > span {font-size: .76rem}
+  .search-links a {grid-template-columns: minmax(0,1fr) 59px 65px 12px; font-size: .8rem; padding-inline: 0}
+  #case-type, #case-type button {flex: 1}
+  #case-type {flex-basis: 100%}
+  .overview-heading h1 {font-size: 1.62rem}
+  .comparisons {gap: 6px 14px}
+  .comparisons a {font-size: .81rem}
   .wrap {width: calc(100% - 24px)}
   .mast {gap: 8px}
   nav {gap: 13px}
@@ -272,17 +338,20 @@ footer .dot {margin: 0 5px}
   .scale {grid-column: 1/-1}
   .rate.head > :last-child {display: none}
   #chart {margin-top: 12px}
-  .pair select {font-size: .86rem}
+  .pair select {font-size: .86rem; padding-inline: 6px}
   .only span {max-width: 49%}
   dl {grid-template-columns: 1fr; gap: 2px}
   dd {margin-bottom: 12px}
 }
 @media (max-width: 375px) {
+  .highlights article {padding: 13px}
+  .search-links a {grid-template-columns: minmax(0,1fr) 56px 60px 10px; font-size: .75rem; gap: 4px}
   .snapshot {font-size: .7rem; letter-spacing: .02em}
   .brand svg {width: 25px}
   .brand {gap: 5px; font-size: .95rem}
   nav {gap: 9px}
   nav a {font-size: .76rem}
   .seg button {font-size: .77rem; padding-inline: 6px}
+  .pair select {font-size: .81rem; padding-inline: 4px}
   aside, .rates, .pair {padding: 12px}
 }

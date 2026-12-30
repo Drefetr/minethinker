@@ -11,7 +11,7 @@ This snapshot comes from **training round 196**. It pairs `joint1961`
 For comparisons with future runs, pin the Git tag `model-196`.
 [Checkpoint details and hashes](config.json) identify the exact weights.
 
-[**Open the decision explorer**](https://drefetr.github.io/minethinker/) to
+[**Open the decision explorer**](https://drefetr.github.io/minethinker/#decisions) to
 inspect 12 positions where Mine Thinker and Hill chose different cells.
 Compare scores and safety estimates, then reveal what happened. To use
 the viewer offline, open `docs/index.html` from a copy of the repository.
@@ -25,16 +25,22 @@ Higher scores indicate a stronger preference within that position.
 You can run the model locally, adapt it, fine-tune it and share it.
 Inference needs no game executable, solver, account, GPU or web service.
 
-## How did it play?
+## How did it compare with Hill?
 
-On the same 24,000 Expert layouts, the complete player `196-M`
-won **9,638 games (40.16%)**. The earlier Reward player won 9,240 (38.50%)
-and Hill 4:1 won 9,957 (41.49%). These rates include the players’ safety
-estimates and move rules. The network alone ranks cells.
+**Playing without Hill.** The complete player `196-M` won
+[9,638 of 24,000 live Expert games (40.16%)](https://drefetr.github.io/minethinker/#compare-NH).
+On those same boards, Reward won 9,240 (38.50%) and Hill 4:1 won 9,957
+(41.49%). These rates include each player’s safety estimates and move rules.
 
-The [paired results](https://drefetr.github.io/minethinker/#results)
-show where the players traded wins. A separate 600,000-board study
-compared variants of Hill with endgame search.
+**Ordering Hill’s endgame search.** On a separate set of 600,000 paired
+Expert replays, [Hill with Mine Thinker](https://drefetr.github.io/minethinker/#compare-YH)
+won **220 more games than Hill alone** (41.1758% vs 41.1392%). The networks
+ranked moves to check. Exact search had to prove a better move before the
+player could change Hill’s choice.
+
+With the same search budget, [checking the safest moves first](https://drefetr.github.io/minethinker/#compare-YZ)
+won 15 more games than neural ordering. That difference was inconclusive.
+The gain over Hill applies to the combined player.
 
 ## Try the included example
 
