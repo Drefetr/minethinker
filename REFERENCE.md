@@ -87,9 +87,9 @@ with np.load("example.npz", allow_pickle=False) as data, torch.inference_mode():
 
 ## Where the weights came from
 
-The two board networks and the smaller input model were trained in the
-Minebencher project. Training used generated positions with 99 mines on a
-30-column, 16-row board and a protected top-left opening.
+Mine Cruncher’s two board networks and its smaller input model were trained
+on simulated Expert boards with 30 columns, 16 rows and 99 mines. The
+top-left opening was protected.
 
 | Component | Training | Distributed parameters |
 |---|---|---|

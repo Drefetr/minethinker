@@ -1,8 +1,8 @@
 # Mine Cruncher
 
-**Minebencher Expert 196** ranks covered cells on a Minesweeper Expert board
-with 16 rows, 30 columns and 99 mines. The two neural networks help compare
-candidates with similar chances of being safe.
+**Mine Cruncher** uses two neural networks to rank covered cells on an
+Expert Minesweeper board (16 rows, 30 columns, 99 mines). It helps you
+compare moves when several cells have similar chances of being safe.
 
 **You supply the visible clues and a per-cell safety estimate.** The included
 encoder converts them into the 32 feature planes the network expects.
