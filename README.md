@@ -1,8 +1,15 @@
 # Mine Thinker
 
+**Research in progress · [Model 196](https://github.com/Drefetr/minethinker/tree/model-196)**
+
 **Mine Thinker** uses two neural networks to rank covered cells on an
 Expert Minesweeper board (16 rows, 30 columns, 99 mines). It helps you
 compare moves when several cells have similar chances of being safe.
+
+This snapshot comes from **training round 196**. It pairs `joint1961`
+(epoch 19) with `teacher1962` (epoch 20) using scoring rule **M**.
+For comparisons with future runs, pin the Git tag `model-196`.
+[Checkpoint details and hashes](config.json) identify the exact weights.
 
 [**Open the decision explorer**](https://drefetr.github.io/minethinker/) to
 inspect 12 positions where Mine Thinker and Hill chose different cells.
@@ -20,7 +27,7 @@ Inference needs no game executable, solver, account, GPU or web service.
 
 ## How did it play?
 
-On the same 24,000 Expert layouts, the complete player using Mine Thinker
+On the same 24,000 Expert layouts, the complete player `196-M`
 won **9,638 games (40.16%)**. The earlier Reward player won 9,240 (38.50%)
 and Hill 4:1 won 9,957 (41.49%). These rates include the players’ safety
 estimates and move rules. The network alone ranks cells.

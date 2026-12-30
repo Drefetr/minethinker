@@ -264,9 +264,10 @@ el("save-position").onclick = () => {
   const view = matrix(Array.from(item.view, v => v==="-" ? -1 : v==="F" ? -2 : Number(v)));
   const values = isExact
     ? {view, flagged:-2, moves:item.moves, layouts:item.layouts, wins:item.wins}
-    : {view, safety:matrix(safety), scores:matrix(Array.from(item.view, (_,i)=>item.scores[i] ?? null)),
+    : {model:evidence.model, game:item.index+1, view, safety:matrix(safety), scores:matrix(Array.from(item.view, (_,i)=>item.scores[i] ?? null)),
        mine_thinker:item.moves[0], hill:item.moves[1]};
-  save(fragment(item)+".json",JSON.stringify(values,null,2)+"\n","application/json");
+  const prefix = isExact ? "" : `minethinker-${evidence.model.version}-`;
+  save(prefix+fragment(item)+".json",JSON.stringify(values,null,2)+"\n","application/json");
 };
 el("share").hidden = !/^https?:$/.test(location.protocol);
 el("share").onclick = async () => {
@@ -282,7 +283,7 @@ el("share").onclick = async () => {
 };
 
 const players = {
-  N: ["Mine Thinker", "The complete player combines a safety estimator and move rules with the two released networks. It plays without calling Hill."],
+  N: ["Mine Thinker", "Player 196-M combines a safety estimator and move rules with the two Round 196 networks. It plays without calling Hill."],
   H: ["Hill 4:1", "The reference solver. Its move preferences provided teaching examples during training."],
   R: ["Reward", "The original learned player, before supervision from Hill."],
   C: ["Outcomes", "Reward trained on more game outcomes."],
@@ -365,11 +366,12 @@ function showPair() {
 el("panels").querySelectorAll("button").forEach(b=> b.onclick=()=>showStudy(b.dataset.panel));
 el("contrast").onchange=showPair;
 el("save-results").onclick=()=>{
-  const rows=[["first","second","games","won_first","won_second","both","neither","first_only","second_only","net","rate_difference","low_95","high_95","exact_p","holm_p","family"]];
+  const version = k => ["N","Y","Q"].includes(k) ? evidence.model.version : "";
+  const rows=[["first","second","games","won_first","won_second","both","neither","first_only","second_only","net","rate_difference","low_95","high_95","exact_p","holm_p","family","first_mine_thinker_version","second_mine_thinker_version"]];
   for (const k of Object.keys(study.tests)) {
     const d=pairData(k);
     rows.push([playerName(k[0]),playerName(k[1]),study.n,study.rates[k[0]].wins,study.rates[k[1]].wins,d.both,d.neither,
-      d.plus,d.minus,d.net,d.net/study.n,d.low,d.high,d.p,d.adjusted,family(k)]);
+      d.plus,d.minus,d.net,d.net/study.n,d.low,d.high,d.p,d.adjusted,family(k),version(k[0]),version(k[1])]);
   }
   save(`minethinker-${panel}.csv`,rows.map(row=>row.join(",")).join("\r\n")+"\r\n","text/csv");
 };

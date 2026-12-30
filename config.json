@@ -1,5 +1,8 @@
 {
   "version": "196",
+  "training_round": 196,
+  "scoring_rule": "M",
+  "status": "research_snapshot",
   "license": "MIT",
   "architecture": "two 5-block residual CNNs",
   "parameters": 454966,

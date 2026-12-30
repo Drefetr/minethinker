@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="description" content="Compare Mine Thinker with Hill on real Expert Minesweeper boards. Inspect safety estimates, network scores, outcomes and paired results.">
-  <title>Mine Thinker · Decision explorer</title>
+  <title>Mine Thinker · Training round 196 · Decision explorer</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b52cc'/%3E%3Cpath d='M16 5v22M5 16h22M8 8l16 16M24 8 8 24' stroke='white' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='7' fill='white'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="viewer.css">
   <script defer src="evidence.js"></script>
@@ -48,6 +48,7 @@
   <section id="decisions" aria-labelledby="decision-title">
     <div class="intro">
       <div>
+        <a class="snapshot" href="#method">Training round 196 <span>·</span> Research in progress</a>
         <h1 id="decision-title">Decision explorer</h1>
         <p id="lead">Explore 12 live games where Mine Thinker and Hill 4:1 chose different cells.</p>
       </div>
@@ -158,6 +159,9 @@
 
   <section id="method" aria-labelledby="method-title">
     <h2 id="method-title">How to read the evidence</h2>
+    <p class="run">This snapshot uses <a href="https://github.com/Drefetr/minethinker/tree/model-196">model 196</a>.
+      Training round 196 paired <code>joint1961</code> at epoch 19 with <code>teacher1962</code> at epoch 20.
+      The player <code>196-M</code> combined them using scoring rule M.</p>
     <div class="method-grid">
       <article>
         <h3>What did the network see?</h3>

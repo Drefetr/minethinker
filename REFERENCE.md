@@ -1,5 +1,13 @@
 # Mine Thinker · Technical reference
 
+**Research snapshot · Training round 196 · Model version `196`**
+
+The [`model-196` tag](https://github.com/Drefetr/minethinker/tree/model-196)
+pins the weights, encoder, scoring rule M and viewer for this round. The
+live player used the identifier `196-M`. See [config.json](config.json)
+for the two training seeds, selected epochs and source checkpoint hashes.
+[SHA256SUMS](SHA256SUMS) lists hashes of the distributed model files.
+
 See the [model card](README.md) for a minimal ONNX example. The network
 scores a batch of Expert positions. It never reads a game process, selects
 a move or calls a search engine.
@@ -40,7 +48,9 @@ example, reuse its ONNX session to check the first position as follows.
 import json
 from pathlib import Path
 
-position = json.loads(Path("game-2169.json").read_text())
+position = json.loads(Path("minethinker-196-game-2169.json").read_text())
+assert position["model"]["version"] == "196"
+assert position["model"]["scoring_rule"] == "M"
 features = encode(position["view"], position["safety"])
 scores, eligible = session.run(["scores", "eligible"], {"features": features})
 expected = np.asarray(position["scores"], dtype=np.float32)
@@ -123,8 +133,8 @@ top-left opening was protected.
 
 | Component | Training | Distributed parameters |
 |---|---|---|
-| Joint CNN | Seed 1961, epoch 19. Move preferences, relative final outcomes and nine possible-clue statistics | `joint.` in [model.safetensors](model.safetensors) |
-| Preference CNN | Seed 1962, epoch 20. Move preferences only | `teacher.` in the same file |
+| Joint CNN · `joint1961` | Seed 1961, epoch 19. Move preferences, relative final outcomes and nine possible-clue statistics | `joint.` in [model.safetensors](model.safetensors) |
+| Preference CNN · `teacher1962` | Seed 1962, epoch 20. Move preferences only | `teacher.` in the same file |
 | Input preference field W | Three 48-input, 16-hidden-unit networks trained on synthetic game outcomes, then updated on outcomes and teacher preferences | [wide.npz](wide.npz) |
 
 The [Minesweeper solver project](https://api.github.com/repositories/128989710)
@@ -137,7 +147,8 @@ Each board network uses 48 channels, five residual blocks and two global
 context layers. Each has 227,483 trainable parameters. The combined 454,966
 excludes W, which is only needed to construct the input field. Both CNNs
 trained for 28 epochs on 39,200 positions from 20,000 simulated games. The
-7,748 validation positions from 4,000 other games selected the checkpoints.
+7,748 validation positions from 4,000 other games determined the checkpoint
+for each run by the lowest validation cross-entropy on move preferences.
 A separate 4,096-game development comparison selected scoring rule M.
 
 The W model started from three AdjustedNet fits. Of 4,096 simulated training
