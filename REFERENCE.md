@@ -1,4 +1,4 @@
-# Mine Cruncher · Technical reference
+# Mine Thinker · Technical reference
 
 See the [model card](README.md) for a minimal ONNX example. The network
 scores a batch of Expert positions. It never reads a game process, selects
@@ -87,7 +87,7 @@ with np.load("example.npz", allow_pickle=False) as data, torch.inference_mode():
 
 ## Where the weights came from
 
-Mine Cruncher’s two board networks and its smaller input model were trained
+Mine Thinker’s two board networks and its smaller input model were trained
 on simulated Expert boards with 30 columns, 16 rows and 99 mines. The
 top-left opening was protected.
 

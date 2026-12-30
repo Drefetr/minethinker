@@ -1,6 +1,6 @@
-# Mine Cruncher
+# Mine Thinker
 
-**Mine Cruncher** uses two neural networks to rank covered cells on an
+**Mine Thinker** uses two neural networks to rank covered cells on an
 Expert Minesweeper board (16 rows, 30 columns, 99 mines). It helps you
 compare moves when several cells have similar chances of being safe.
 
