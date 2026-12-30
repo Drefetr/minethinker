@@ -1,0 +1,43 @@
+{
+  "version": "196",
+  "reference": "Round 196 NumPy inference and M scoring",
+  "sample": "Archived validation positions used for checkpoint selection",
+  "positions": 7748,
+  "exact_feature_tensors": 7748,
+  "exact_eligibility_masks": 7748,
+  "additional_exact_training_feature_tensors": 39200,
+  "exact_restored_state_tensors": 144,
+  "original_pytorch_outputs_exact": true,
+  "max_absolute_tolerance": 0.0002,
+  "reference_top_two_within_twice_tolerance": 0,
+  "versions": {
+    "numpy": "2.2.6",
+    "torch": "2.7.1+cpu",
+    "onnxruntime": "1.23.2"
+  },
+  "hashes": {
+    "model.onnx": "7050b54bc42dee235e3a61300413554751f432f8a95ac81b8e6da458cd225f0c",
+    "model.safetensors": "03fa91369fd1f501cba28352895f1e37828192fa57e006362479b90b79f63619",
+    "network.py": "5f8b3e359485ba8449ca48611ea74d7093d8007f0a60d68ff98282e8e39d6246",
+    "encode.py": "a356bf1d82ad8fbfd4e06b17d92aa3ede1e685e0c0cd8e330fb5b71e4d898dcf",
+    "wide.npz": "f8ab6808d856afb43c98adc26e7b13b928297602d419de7df344e3b4e0ee2ff0"
+  },
+  "onnx": {
+    "peak_absolute_error": {
+      "scores": 1.9073486328125e-05,
+      "joint": 2.956390380859375e-05,
+      "preference": 2.86102294921875e-05
+    },
+    "eligible_top_matches": 7748,
+    "largest_reference_gap_at_changed_top": 0.0
+  },
+  "torch": {
+    "peak_absolute_error": {
+      "scores": 3.0517578125e-05,
+      "joint": 3.337860107421875e-05,
+      "preference": 4.9591064453125e-05
+    },
+    "eligible_top_matches": 7748,
+    "largest_reference_gap_at_changed_top": 0.0
+  }
+}

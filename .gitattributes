@@ -1,0 +1,12 @@
+# Keep the bytes in SHA256SUMS stable across Git checkouts on all platforms.
+.gitattributes text eol=lf
+LICENSE text eol=lf
+SHA256SUMS text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.sha256 text eol=lf
+*.onnx -text
+*.safetensors -text
+*.npz -text
+*.zip -text

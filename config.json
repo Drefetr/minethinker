@@ -1,0 +1,128 @@
+{
+  "version": "196",
+  "license": "MIT",
+  "architecture": "two 5-block residual CNNs",
+  "parameters": 454966,
+  "state_tensors": 144,
+  "checkpoints": {
+    "joint": {
+      "tag": "joint1961",
+      "epoch": 19,
+      "seed": 1961,
+      "sha256": "5b188c2eeaa037800f24a8f2dd9c75df7018954e01c97c8c616f0f15dc2b9bb2"
+    },
+    "teacher": {
+      "tag": "teacher1962",
+      "epoch": 20,
+      "seed": 1962,
+      "sha256": "4aae32a68888736815f7b2d5d9f4fe72c4c8874dee1e6a8e3f7032a7b3f9e423"
+    }
+  },
+  "wide_sha256": "f8ab6808d856afb43c98adc26e7b13b928297602d419de7df344e3b4e0ee2ff0",
+  "wide_source_sha256": "4a32164109994a87071ba570122fcacaede182a02121378c8bd29d7a374df3ed",
+  "input": {
+    "features": [
+      "batch",
+      32,
+      16,
+      30
+    ]
+  },
+  "input_dtype": "float32",
+  "channels": [
+    "clue_0",
+    "clue_1",
+    "clue_2",
+    "clue_3",
+    "clue_4",
+    "clue_5",
+    "clue_6",
+    "clue_7",
+    "clue_8",
+    "covered",
+    "likely_mine",
+    "uncertain",
+    "clue_over_5",
+    "deficit_over_4",
+    "deficit_per_uncertain",
+    "mines_over_4",
+    "uncertain_over_8",
+    "risk",
+    "variance_times_4",
+    "neighbor_safety_product",
+    "neighbor_variance_over_1.5",
+    "neighbor_risk_over_4",
+    "top_safety",
+    "eligible",
+    "scaled_safety_gap",
+    "wide",
+    "remaining_fraction",
+    "best_safety",
+    "boundary",
+    "edge_distance_over_7",
+    "corner_distance_over_16",
+    "constant"
+  ],
+  "outputs": {
+    "scores": [
+      "batch",
+      16,
+      30
+    ],
+    "eligible": [
+      "batch",
+      16,
+      30
+    ],
+    "joint": [
+      "batch",
+      11,
+      16,
+      30
+    ],
+    "preference": [
+      "batch",
+      16,
+      30
+    ]
+  },
+  "joint_auxiliary": {
+    "channels": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "mean": [
+      0.9406419992446899,
+      0.9202003479003906,
+      0.9358024597167969,
+      0.4792775809764862,
+      0.47573617100715637,
+      0.1002814993262291,
+      0.227011039853096,
+      0.1508122980594635,
+      0.6300531625747681
+    ],
+    "std": [
+      0.0447603240609169,
+      0.04203759506344795,
+      0.04269551858305931,
+      0.31556522846221924,
+      0.31428900361061096,
+      0.16083520650863647,
+      0.16056959331035614,
+      0.07934773713350296,
+      0.12481632828712463
+    ],
+    "target_clip": [
+      -6,
+      6
+    ]
+  }
+}
