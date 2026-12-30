@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Compare Mine Thinker with Hill on real Expert Minesweeper boards. Inspect safety estimates, network scores, outcomes and paired results.">
+  <title>Mine Thinker · Decision explorer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b52cc'/%3E%3Cpath d='M16 5v22M5 16h22M8 8l16 16M24 8 8 24' stroke='white' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='7' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="viewer.css">
+  <script defer src="evidence.js"></script>
+  <script defer src="viewer.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12 12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-2 3-3a4.95 4.95 0 0 1 7 7l-3 3m-5 3-3 3a4.95 4.95 0 0 1-7-7l3-3"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+  <symbol id="fit" viewBox="0 0 24 24"><path d="M9 4v5H4m11-5v5h5M9 20v-5H4m11 5v-5h5"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18m6-18v18"/></symbol>
+</svg>
+<a class="skip" href="#board">Skip to board</a>
+<header>
+  <div class="wrap mast">
+    <a class="brand" href="#decisions" aria-label="Mine Thinker home">
+      <svg viewBox="0 0 38 38" width="36" height="36" aria-hidden="true">
+        <rect width="38" height="38" rx="9" fill="#2b52cc"/>
+        <path d="M19 6v26M6 19h26M10 10l18 18M28 10 10 28" stroke="white" stroke-width="3.5"/>
+        <circle cx="19" cy="19" r="8.5" fill="white"/><circle cx="16" cy="16" r="2" fill="#2b52cc"/>
+      </svg>
+      Mine Thinker
+    </a>
+    <nav aria-label="Sections">
+      <a href="#decisions" aria-current="location">Decisions</a>
+      <a href="#results">Results</a>
+      <a href="#method">Method</a>
+    </nav>
+    <a class="repo" id="repo" href="../README.md">Model &amp; code <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>Enable JavaScript to explore the boards. The whole-board player won 9,638 of 24,000 live games. Hill won 9,957 on the same layouts.</noscript>
+  <section id="decisions" aria-labelledby="decision-title">
+    <div class="intro">
+      <div>
+        <h1 id="decision-title">Decision explorer</h1>
+        <p id="lead">Explore 12 live games where Mine Thinker and Hill 4:1 chose different cells.</p>
+      </div>
+      <div class="tools">
+        <div class="pager">
+          <button id="prev" aria-label="Previous position" title="Previous position"><svg class="icon"><use href="#left"/></svg></button>
+          <div class="chooser">
+            <span id="progress" aria-hidden="true"></span><svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+            <select id="position" aria-label="Choose a position"></select>
+          </div>
+          <button id="next" aria-label="Next position" title="Next position"><svg class="icon"><use href="#right"/></svg></button>
+        </div>
+        <button class="square" id="share" title="Copy link to this position" aria-label="Copy link to this position" hidden>
+          <svg class="icon"><use href="#link"/></svg>
+        </button>
+        <span id="notice" role="status"></span>
+      </div>
+    </div>
+    <div class="workspace">
+      <div class="surface">
+        <div class="board-head">
+          <div class="dimensions">
+            <svg class="icon" aria-hidden="true"><use href="#grid"/></svg><strong>Expert</strong>
+            <span>30 × 16</span><span>99 mines</span>
+          </div>
+          <div class="layer-tools">
+            <div class="seg" id="layers" role="group" aria-label="Board overlay">
+              <button data-layer="moves" aria-pressed="true">Moves</button>
+              <button data-layer="scores" aria-pressed="false">Scores</button>
+              <button data-layer="safety" aria-pressed="false">Safety</button>
+            </div>
+            <button class="square" id="zoom-board" aria-label="Zoom in" title="Zoom in" aria-pressed="false">
+              <svg class="icon"><use href="#zoom"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="viewport">
+          <div id="board" role="grid" tabindex="0" aria-rowcount="16" aria-colcount="30" aria-describedby="board-help"></div>
+        </div>
+        <div class="readout">
+          <span id="inspect" role="status"></span>
+          <span id="legend"></span>
+        </div>
+        <span class="sr" id="board-help">Move with arrow keys. Home and End go to the edges of a row. Select a cell with a click or tap. Coordinates run from A1 to AD16.</span>
+      </div>
+      <aside aria-labelledby="story">
+        <div id="game-meta" class="meta"></div>
+        <h2 id="story"></h2>
+        <p id="description"></p>
+        <div id="comparison"></div>
+        <div id="outcome" role="status"></div>
+        <button id="reveal" class="primary" aria-expanded="false" aria-controls="outcome"></button>
+      </aside>
+    </div>
+    <div class="under">
+      <span id="guide"></span>
+      <button id="save-position" class="text-link"><svg class="icon"><use href="#download"/></svg> Download position</button>
+    </div>
+  </section>
+
+  <section id="results" aria-labelledby="results-title">
+    <div class="intro">
+      <div>
+        <h2 id="results-title">Benchmark results</h2>
+        <p id="study-text"></p>
+      </div>
+      <div class="seg" id="panels" role="group" aria-label="Study">
+        <button data-panel="live" aria-pressed="true">24,000 live games</button>
+        <button data-panel="search" aria-pressed="false">600,000 replays</button>
+      </div>
+    </div>
+    <div class="results-grid">
+      <div class="rates">
+        <h3>Win rates</h3>
+        <p class="annotation">Each line spans the player’s 95% Wilson interval.</p>
+        <div id="chart"></div>
+      </div>
+      <div class="pair">
+        <label for="contrast">Head-to-head</label>
+        <select id="contrast"></select>
+        <div id="paired" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="under">
+      <a id="example-link" href="#decisions" class="text-link"></a>
+      <button id="save-results" class="text-link"><svg class="icon"><use href="#download"/></svg> Download comparisons</button>
+    </div>
+    <details>
+      <summary>What did each player do?</summary>
+      <dl id="players"></dl>
+    </details>
+    <details id="split">
+      <summary>Did surviving the first different guess lead to more wins?</summary>
+      <p>Mine Thinker survived that guess on 416 more boards than Hill. But when both cells were safe, Hill won 362 more games. Later decisions mattered too.</p>
+      <table aria-label="Final results grouped by the first different choice">
+        <thead><tr><th scope="col">First different guess</th><th scope="col">Boards</th><th scope="col">Mine Thinker alone won</th><th scope="col">Hill alone won</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Only Mine Thinker safe</th><td>3,312</td><td>1,074</td><td>0</td></tr>
+          <tr><th scope="row">Only Hill safe</th><td>2,896</td><td>0</td><td>1,029</td></tr>
+          <tr><th scope="row">Both safe</th><td>11,423</td><td>1,091</td><td>1,453</td></tr>
+          <tr><th scope="row">Both mines</th><td>901</td><td>0</td><td>0</td></tr>
+          <tr><th scope="row">No matched difference</th><td>5,468</td><td>4</td><td>6</td></tr>
+        </tbody>
+      </table>
+      <p>This retrospective comparison tracks the first different guess we could match on the same visible grid. It counts final wins for each complete player. It cannot isolate the effect of a single move.</p>
+    </details>
+  </section>
+
+  <section id="method" aria-labelledby="method-title">
+    <h2 id="method-title">How to read the evidence</h2>
+    <div class="method-grid">
+      <article>
+        <h3>What did the network see?</h3>
+        <p>The Mine Thinker player supplies visible clues and a safety estimate for each cell. Two networks rank eligible cells. The viewer shows these precomputed scores for both choices. Hill’s own probabilities are unavailable here.</p>
+        <p>A higher score means the network preferred that cell. Only compare scores on the same board. Safety estimates concern the next click. Winning depends on all later moves too.</p>
+      </article>
+      <article>
+        <h3>How were positions chosen?</h3>
+        <p>We matched revealed grids, treating Hill’s flags as covered. We looked for the first different choice at a single uncertain Hill opening. Hill can retain extra information between moves.</p>
+        <p>The 12 live examples include three of each final outcome. We checked that the released ONNX model picked the recorded cell. These examples illustrate decisions. All 24,000 games count toward the result.</p>
+      </article>
+      <article>
+        <h3>What does exact search show?</h3>
+        <p>Nine separate simulated endgames compare two first moves with optimal play afterward. The counts assume correct flags and equally likely mine layouts consistent with the clues.</p>
+        <p>The 600,000-board study used different WinMine layouts and paired replays. Live checks covered an initial sample and later changes. These checks never add games to the totals.</p>
+      </article>
+      <article>
+        <h3>How were players compared?</h3>
+        <p>All games began with a protected A1. The two players faced identical layouts within each study. Net wins divided by all starts gives the change in win rate. Paired 95% intervals use the standard error of per-board differences.</p>
+        <p>Two-sided exact binomial tests use games won by only one player. Holm adjustments cover the indicated group of comparisons. Uncertainty reflects the boards sampled for these fixed players.</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <span>Mine Thinker <span class="dot">·</span> Model 196</span>
+  <a id="reference" href="../REFERENCE.md">Technical reference <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+  <a id="license" href="../LICENSE">MIT License</a>
+</footer>
+</body>
+</html>

@@ -4,6 +4,11 @@
 Expert Minesweeper board (16 rows, 30 columns, 99 mines). It helps you
 compare moves when several cells have similar chances of being safe.
 
+[**Open the decision explorer**](https://drefetr.github.io/minethinker/) to
+inspect 12 positions where Mine Thinker and Hill chose different cells.
+Compare scores and safety estimates, then reveal what happened. To use
+the viewer offline, open `docs/index.html` from a copy of the repository.
+
 **You supply the visible clues and a per-cell safety estimate.** The included
 encoder converts them into the 32 feature planes the network expects.
 The output is a grid of relative scores and a mask of eligible cells.
@@ -13,11 +18,22 @@ Higher scores indicate a stronger preference within that position.
 You can run the model locally, adapt it, fine-tune it and share it.
 Inference needs no game executable, solver, account, GPU or web service.
 
+## How did it play?
+
+On the same 24,000 Expert layouts, the complete player using Mine Thinker
+won **9,638 games (40.16%)**. The earlier Reward player won 9,240 (38.50%)
+and Hill 4:1 won 9,957 (41.49%). These rates include the players’ safety
+estimates and move rules. The network alone ranks cells.
+
+The [paired results](https://drefetr.github.io/minethinker/#results)
+show where the players traded wins. A separate 600,000-board study
+compared variants of Hill with endgame search.
+
 ## Try the included example
 
 Clone the repository or extract its source ZIP. Run these commands from
-the project root using Python 3.13. The example uses a synthetic position and works offline
-once the dependencies are installed.
+the project root using Python 3.13. The example uses a synthetic position
+and works offline once the dependencies are installed.
 
 ```sh
 python -m pip install numpy==2.2.6 onnxruntime==1.23.2

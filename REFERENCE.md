@@ -28,7 +28,37 @@ training pipeline rounded the completed planes through float16 before casting
 back to float32. The adapter includes this step. [config.json](config.json)
 lists the planes in order. [example.npz](example.npz) contains one synthetic
 view, its safety and W arrays, the encoded tensor and four expected outputs
-from the original NumPy evaluator. No training or evaluation records are included.
+from the original NumPy evaluator.
+
+## Reproduce a viewer decision
+
+In the [decision explorer](https://drefetr.github.io/minethinker/), choose
+a live game and select **Download position**. After running the README
+example, reuse its ONNX session to check the first position as follows.
+
+```python
+import json
+from pathlib import Path
+
+position = json.loads(Path("game-2169.json").read_text())
+features = encode(position["view"], position["safety"])
+scores, eligible = session.run(["scores", "eligible"], {"features": features})
+expected = np.asarray(position["scores"], dtype=np.float32)
+np.testing.assert_array_equal(eligible[0], np.isfinite(expected))
+np.testing.assert_allclose(scores[0][eligible[0]], expected[eligible[0]], atol=2e-4, rtol=0)
+assert np.where(eligible[0], scores[0], -np.inf).argmax() == position["mine_thinker"]
+```
+
+The live JSON uses `null` for excluded scores and zero-based cell indices
+for `mine_thinker` and `hill`. Both columns use the Mine Thinker player’s
+safety estimates. The viewer shows precomputed scores. Only the outcome
+display uses the hidden mines. The 12 selected games illustrate individual
+decisions and include three of each final outcome.
+
+The nine simulated endgames have a different format. A flag is −2 and
+the `moves` and `wins` arrays list exact search first, then Hill. Each win
+count assumes optimal play after the indicated move. These examples have
+no network scores.
 
 ## Outputs
 
